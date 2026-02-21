@@ -2,148 +2,281 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Todo List Đơn Giản</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List | Dashboard</title>
+    <!-- Bootstrap CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Font Awesome cho icon -->
+    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
     <style>
-        .done-true { text-decoration: line-through; color: gray; }
-        .avatar-tag { font-size: 0.8em; padding: 2px 6px; border-radius: 10px; background: #e9ecef; margin-right: 5px;}
-        .done-badge { background-color: #198754; color: white; }
+        body { 
+            background-color: #f4f7f6; 
+            font-family: 'Inter', sans-serif; 
+            color: #2d3748;
+        }
+        
+        /* Navbar Gradient */
+        .navbar-custom { 
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); 
+        }
+
+        /* Modern Cards */
+        .modern-card { 
+            border: none; 
+            border-radius: 16px; 
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); 
+            background: #ffffff;
+        }
+
+        /* Task Items */
+        .task-item { 
+            border: 1px solid #edf2f7; 
+            border-radius: 12px; 
+            margin-bottom: 12px; 
+            transition: all 0.2s ease-in-out; 
+            background: #fff;
+        }
+        .task-item:hover { 
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08); 
+            transform: translateY(-2px); 
+            border-color: #cbd5e0;
+        }
+        .task-completed {
+            background-color: #f8fafc;
+            opacity: 0.85;
+        }
+        
+        /* Text styling */
+        .done-true { 
+            text-decoration: line-through; 
+            color: #a0aec0; 
+        }
+        
+        /* Badges */
+        .avatar-tag { 
+            font-size: 0.75rem; 
+            font-weight: 600; 
+            padding: 4px 12px; 
+            border-radius: 20px; 
+            background: #e2e8f0; 
+            color: #4a5568; 
+            margin-right: 6px; 
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .done-badge { 
+            background-color: #10b981; /* Nổi bật màu xanh lục khi hoàn thành */
+            color: white; 
+        }
+        
+        /* Custom Progress Bar */
+        .progress-custom {
+            height: 12px;
+            border-radius: 10px;
+            background-color: #edf2f7;
+            overflow: hidden;
+        }
+        .progress-bar-custom {
+            background: linear-gradient(90deg, #3b82f6 0%, #2dd4bf 100%);
+            border-radius: 10px;
+        }
+
+        /* Form styling */
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 1px solid #cbd5e0;
+            padding: 10px 15px;
+        }
+        .form-control:focus, .form-select:focus {
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+            border-color: #4f46e5;
+        }
+        .btn-custom-primary {
+            background-color: #4f46e5;
+            border-color: #4f46e5;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        .btn-custom-primary:hover {
+            background-color: #4338ca;
+            border-color: #4338ca;
+        }
     </style>
 </head>
-<body class="bg-light">
+<body>
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom mb-5 shadow-sm py-3">
     <div class="container">
-        <a class="navbar-brand" href="#">TodoList</a>
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#">
+            <i class="fas fa-check-double"></i> TodoList
+        </a>
         <div class="d-flex text-white align-items-center">
-            <span class="me-3">Xin chào, <strong><%= currentUser.fullName %></strong> (<%= currentUser.role %>)</span>
-            <a href="/logout" class="btn btn-outline-light btn-sm">Đăng xuất</a>
+            <div class="me-4 text-end">
+                <div class="fw-semibold lh-1"><%= currentUser.fullName %></div>
+                <small class="text-white-50 text-uppercase" style="font-size: 0.7rem;"><%= currentUser.role %></small>
+            </div>
+            <a href="/logout" class="btn btn-light btn-sm rounded-pill px-3 fw-medium text-primary shadow-sm">
+                <i class="fas fa-sign-out-alt"></i> Đăng xuất
+            </a>
         </div>
     </div>
 </nav>
 
 <div class="container">
-    <div class="row">
-        <!-- CỘT TRÁI: FORM NHẬP LIỆU -->
-        <div class="col-md-4">
-            <div class="card p-3 mb-3">
-                <h5>Thêm công việc mới</h5>
+    <div class="row g-4">
+        <!-- CỘT TRÁI: FORM & THỐNG KÊ -->
+        <div class="col-lg-4 col-md-5">
+            
+            <!-- THÊM CÔNG VIỆC -->
+            <div class="card modern-card p-4 mb-4">
+                <h5 class="fw-bold mb-4 text-dark"><i class="fas fa-plus-circle text-primary me-2"></i>Thêm việc mới</h5>
                 <form action="/tasks" method="POST">
                     <div class="mb-3">
-                        <label>Tên công việc</label>
-                        <input type="text" name="title" class="form-control" placeholder="Nhập việc cần làm..." required>
+                        <label class="form-label fw-semibold text-secondary small mb-1">TÊN CÔNG VIỆC</label>
+                        <input type="text" name="title" class="form-control" placeholder="Nhập công việc cần làm hôm nay" required autocomplete="off">
                     </div>
 
-                    <!-- Level 3: Admin được chọn người giao việc -->
                     <% if(currentUser.role === 'admin') { %>
-                        <div class="mb-3">
-                            <label>Phân công cho (Giữ Ctrl để chọn nhiều):</label>
-                            <select name="assignTo" class="form-select" multiple required>
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold text-secondary small mb-1">PHÂN CÔNG CHO</label>
+                            <select name="assignTo" class="form-select" multiple required style="min-height: 120px;">
                                 <% allUsers.forEach(u => { %>
-                                    <option value="<%= u._id %>"><%= u.fullName %> (<%= u.username %>)</option>
+                                    <option value="<%= u._id %>"><%= u.fullName %> (@<%= u.username %>)</option>
                                 <% }) %>
                             </select>
-                            <small class="text-muted">Admin có thể giao 1 việc cho nhiều người.</small>
+                            <div class="form-text small mt-2"><i class="fas fa-info-circle"></i> Giữ phím Ctrl để chọn nhiều người.</div>
                         </div>
                     <% } %>
 
-                    <button type="submit" class="btn btn-success w-100">
-                        <i class="fas fa-plus"></i> Thêm Task
+                    <button type="submit" class="btn btn-custom-primary text-white w-100 py-2">
+                        Tạo Task
                     </button>
                 </form>
             </div>
 
-            <!-- LEVEL 2: PROGRESS BAR -->
-            <div class="card p-3">
-                <h5>Tiến độ hoàn thành</h5>
-                <div class="progress" style="height: 25px;">
-                    <div class="progress-bar progress-bar-striped progress-bar-animated bg-info" 
+            <!-- TIẾN ĐỘ -->
+            <div class="card modern-card p-4 mb-4">
+                <h6 class="fw-bold text-dark mb-3">Tổng quan tiến độ</h6>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small fw-medium">Hoàn thành</span>
+                    <span class="fw-bold text-primary"><%= progress %>%</span>
+                </div>
+                <div class="progress progress-custom mb-3">
+                    <div class="progress-bar progress-bar-custom progress-bar-striped progress-bar-animated" 
                          role="progressbar" 
-                         style="width: <%= progress %>%;" 
+                         style="width: <%= progress + '%' %>;" 
                          aria-valuenow="<%= progress %>" aria-valuemin="0" aria-valuemax="100">
-                        <%= progress %>%
                     </div>
                 </div>
-                <small class="text-center mt-2">Dựa trên danh sách hiển thị</small>
             </div>
             
-            <div class="mt-3">
-                 <h6>API Links (Level 1 Testing):</h6>
-                 <ul class="list-group">
-                     <li class="list-group-item"><a href="/api/tasks" target="_blank">Tất cả Tasks (JSON)</a></li>
-                     <li class="list-group-item"><a href="/api/tasks/nguyen" target="_blank">Tasks của họ "Nguyễn"</a></li>
-                     <li class="list-group-item"><a href="/api/tasks/today" target="_blank">Tasks hôm nay</a></li>
-                 </ul>
+            <!-- API TESTING -->
+            <div class="card modern-card p-4">
+                 <h6 class="fw-bold text-dark mb-3"><i class="fas fa-code text-secondary me-2"></i>API (Level 1)</h6>
+                 <div class="list-group list-group-flush small">
+                     <a href="/api/tasks" target="_blank" class="list-group-item list-group-item-action border-0 px-0 d-flex justify-content-between align-items-center text-primary">
+                        Tất cả Tasks (JSON) <i class="fas fa-external-link-alt"></i>
+                     </a>
+                     <a href="/api/tasks/by-user?username=user1" target="_blank" class="list-group-item list-group-item-action border-0 px-0 d-flex justify-content-between align-items-center text-primary">
+                        Tasks theo User (VD: user1) <i class="fas fa-external-link-alt"></i>
+                     </a>
+                     <a href="/api/tasks/today" target="_blank" class="list-group-item list-group-item-action border-0 px-0 d-flex justify-content-between align-items-center text-primary">
+                        Tasks trong ngày hiện tại <i class="fas fa-external-link-alt"></i>
+                     </a>
+                     <a href="/api/tasks/pending" target="_blank" class="list-group-item list-group-item-action border-0 px-0 d-flex justify-content-between align-items-center text-primary">
+                        Tasks chưa hoàn thành <i class="fas fa-external-link-alt"></i>
+                     </a>
+                     <a href="/api/tasks/nguyen" target="_blank" class="list-group-item list-group-item-action border-0 px-0 d-flex justify-content-between align-items-center text-primary">
+                        Tasks của họ "Nguyễn" <i class="fas fa-external-link-alt"></i>
+                     </a>
+                 </div>
             </div>
         </div>
 
         <!-- CỘT PHẢI: DANH SÁCH -->
-        <div class="col-md-8">
-            <div class="card p-3">
-                <h4>Danh sách công việc</h4>
-                <ul class="list-group mt-3">
+        <div class="col-lg-8 col-md-7">
+            <div class="card modern-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="fw-bold mb-0 text-dark">Danh sách công việc</h4>
+                    <span class="badge bg-primary rounded-pill px-3 py-2"><%= tasks.length %> Task(s)</span>
+                </div>
+                
+                <div class="mt-2">
                     <% tasks.forEach(task => { %>
-                        <li class="list-group-item d-flex justify-content-between align-items-center <%= task.isCompleted ? 'bg-light' : '' %>">
+                        <div class="task-item p-3 d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center <%= task.isCompleted ? 'task-completed' : '' %>">
                             
-                            <!-- Nội dung Task -->
-                            <div class="ms-2 me-auto">
-                                <div class="fw-bold <%= task.isCompleted ? 'done-true' : '' %>">
+                            <!-- Cột nội dung Task -->
+                            <div class="mb-3 mb-sm-0 flex-grow-1">
+                                <h6 class="fw-bold mb-2 <%= task.isCompleted ? 'done-true' : 'text-dark' %>" style="font-size: 1.1rem;">
                                     <%= task.title %>
-                                </div>
+                                </h6>
                                 
-                                <!-- Hiển thị ai được giao -->
-                                <div class="mt-1">
-                                    <small class="text-muted">Được giao cho:</small>
+                                <div class="d-flex flex-wrap align-items-center gap-1">
+                                    <span class="text-muted small me-1"><i class="fas fa-users me-1"></i> Phụ trách:</span>
                                     <% task.assignedTo.forEach(u => { %>
-                                        <% 
-                                            // Kiểm tra xem user này đã xong phần của họ chưa
-                                            const isUserDone = task.completedBy.some(id => id.toString() === u._id.toString());
-                                        %>
-                                        <span class="avatar-tag <%= isUserDone ? 'done-badge' : '' %>">
+                                        <% const isUserDone = task.completedBy.some(id => id.toString() === u._id.toString()); %>
+                                        <span class="avatar-tag <%= isUserDone ? 'done-badge shadow-sm' : '' %>">
                                             <%= u.username %> 
-                                            <% if(isUserDone) { %><i class="fas fa-check"></i><% } %>
+                                            <% if(isUserDone) { %><i class="fas fa-check-circle"></i><% } %>
                                         </span>
                                     <% }) %>
                                 </div>
-                                <small class="text-muted" style="font-size: 0.75rem;">
-                                    Tình trạng: <%= task.isCompleted ? 'HOÀN THÀNH (Tất cả đã xong)' : 'Đang thực hiện' %>
-                                </small>
                             </div>
 
-                            <!-- Nút Thao tác -->
-                            <div class="btn-group">
-                                <!-- Nút Check Hoàn thành (Level 3 Logic) -->
-                                <!-- Chỉ hiện nút check nếu task chưa hoàn thành chung, hoặc để undo -->
-                                <form action="/tasks/toggle/<%= task._id %>" method="POST" class="d-inline">
-                                    <% 
-                                       // Kiểm tra user hiện tại đã done chưa
-                                       const myDone = task.completedBy.some(id => id.toString() === currentUser._id.toString());
-                                    %>
-                                    <button type="submit" class="btn btn-sm <%= myDone ? 'btn-warning' : 'btn-outline-primary' %> me-1">
-                                        <%= myDone ? 'Undo' : 'Done' %>
-                                    </button>
-                                </form>
+                            <!-- Cột nút thao tác -->
+                            <div class="d-flex align-items-center ms-sm-3 mt-2 mt-sm-0">
+                                
+                                <% const myDone = task.completedBy.some(id => id.toString() === currentUser._id.toString()); %>
+                                <% if(task.isCompleted) { %>
+                                    <!-- Nút trạng thái Đã xong (Tất cả đã hoàn thành) -->
+                                    <div class="text-success fw-bold small me-3 d-none d-md-block">
+                                        <i class="fas fa-check-double"></i> Đã hoàn thành
+                                    </div>
+                                <% } %>
 
-                                <!-- Nút Xóa -->
-                                <form action="/tasks/delete/<%= task._id %>" method="POST" class="d-inline">
-                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Bạn chắc chắn muốn xóa?')">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
-                                </form>
+                                <div class="btn-group shadow-sm rounded-3">
+                                    <!-- Nút Check/Undo -->
+                                    <form action="/tasks/toggle/<%= task._id %>" method="POST" class="m-0">
+                                        <button type="submit" class="btn btn-sm px-3 <%= myDone ? 'btn-secondary' : 'btn-outline-success' %> border-end-0" style="border-top-right-radius: 0; border-bottom-right-radius: 0;">
+                                            <% if(myDone) { %>
+                                                <i class="fas fa-undo"></i> Bỏ tick
+                                            <% } else { %>
+                                                <i class="fas fa-check"></i> Done
+                                            <% } %>
+                                        </button>
+                                    </form>
+
+                                    <!-- Nút Xóa -->
+                                    <form action="/tasks/delete/<%= task._id %>" method="POST" class="m-0">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger px-3" style="border-top-left-radius: 0; border-bottom-left-radius: 0;" onclick="return confirm('Bạn có chắc chắn muốn xóa công việc này không?')">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </form>
+                                </div>
                             </div>
-                        </li>
+                        </div>
                     <% }) %>
                     
                     <% if(tasks.length === 0) { %>
-                        <p class="text-center text-muted mt-3">Chưa có công việc nào.</p>
+                        <div class="text-center py-5">
+                            <img src="https://cdn-icons-png.flaticon.com/512/7486/7486747.png" alt="Empty" width="120" class="opacity-50 mb-3">
+                            <h5 class="text-muted fw-bold">Chưa có công việc nào!</h5>
+                            <p class="text-secondary small">Hãy bắt đầu bằng cách thêm một công việc mới ở cột bên trái.</p>
+                        </div>
                     <% } %>
-                </ul>
+                </div>
             </div>
         </div>
     </div>
 </div>
+
+<!-- Thêm padding bottom để trang không bị cụt -->
+<div class="pb-5"></div>
 
 </body>
 </html>

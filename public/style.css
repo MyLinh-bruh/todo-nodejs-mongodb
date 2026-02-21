@@ -1,0 +1,30 @@
+/* Tùy chỉnh CSS giao diện */
+.done-true { 
+    text-decoration: line-through; 
+    color: gray; 
+}
+.avatar-tag { 
+    font-size: 0.8em; 
+    padding: 2px 6px; 
+    border-radius: 10px; 
+    background: #e9ecef; 
+    margin-right: 5px;
+}
+.done-badge { 
+    background-color: #198754; 
+    color: white; 
+}
+.login-body { 
+    background-color: #f0f2f5; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    height: 100vh; 
+}
+.login-card { 
+    width: 400px; 
+    padding: 20px; 
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1); 
+    background: white; 
+    border-radius: 10px;
+}
